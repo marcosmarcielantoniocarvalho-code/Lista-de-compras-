@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CompraFácil Premium</title>
+  <style>
+    :root {
+      --emerald: #064E3B;
+      --emerald-deep: #033326;
+      --gold: #D4AF37;
+      --gold-soft: #F3E5AB;
+      --obsidian: #101820;
+      --white: #F5F5F5;
+      --card: #FFFFFF;
+      --text-main: #101820;
+      --text-muted: #52606D;
+      --danger: #C62828;
+      --success: #1B7A43;
+      --border: #E2E8F0;
+      --shadow: 0 8px 24px rgba(16, 24, 32, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--white);
+      color: var(--text-main);
+      padding-bottom: 84px;
+      user-select: none;
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--emerald) 0%, var(--obsidian) 100%);
+      color: var(--white);
+      padding: 18px 18px 20px;
+      border-bottom: 2px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand-title { margin: 0; font-size: 20px; font-weight: 700; color: var(--gold); letter-spacing: 0.3px; }
+    .month-badge {
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      color: var(--gold-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .container { padding: 16px; max-width: 720px; margin: 0 auto; }
+    .section-view { display: none; animation: fadeIn 0.2s ease-out; }
+    .section-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .hero-card {
+      background: linear-gradient(145deg, var(--emerald) 0%, var(--emerald-deep) 100%);
+      color: var(--white);
+      border-radius: 20px;
+      padding: 20px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 12px 28px rgba(6, 78, 59, 0.25);
+      margin-bottom: 16px;
+    }
+    .hero-label { font-size: 13px; color: var(--gold-soft); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 600; }
+    .hero-total { font-size: 34px; font-weight: 800; color: var(--gold); margin: 6px 0 12px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    .stat-box { background: rgba(16, 24, 32, 0.35); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 14px; padding: 12px; }
+    .stat-title { font-size: 12px; color: #D9E2EC; }
+    .stat-value { font-size: 16px; font-weight: 700; margin-top: 4px; color: var(--white); }
+    .progress-wrap { margin-top: 16px; }
+    .progress-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; color: var(--gold-soft); font-weight: 600; }
+    .progress-track { width: 100%; height: 12px; background: rgba(255, 255, 255, 0.18); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: #2ECC71; border-radius: 999px; transition: width 0.25s ease, background-color 0.25s ease; }
+    .progress-fill.over-budget { background: var(--danger); }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 14px; }
+    .card-title { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: var(--obsidian); display: flex; align-items: center; justify-content: space-between; }
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px) { .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    input, select { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #CBD5E1; font-size: 15px; color: var(--obsidian); background: #FFFFFF; }
+    input:focus, select:focus { outline: none; border-color: var(--emerald); box-shadow: 0 0 0 2px rgba(6, 78, 59, 0.15); }
+    .btn { border: none; border-radius: 12px; padding: 12px 16px; font-size: 14px; font-weight: 700; cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--emerald); color: var(--gold); border: 1px solid var(--gold); width: 100%; }
+    .btn-gold { background: var(--gold); color: var(--obsidian); }
+    .btn-danger { background: #FDECEA; color: var(--danger); border: 1px solid rgba(198, 40, 40, 0.25); }
+    .btn-secondary { background: #E2E8F0; color: var(--obsidian); }
+    .btn-sm { padding: 8px 11px; font-size: 12px; border-radius: 10px; }
+    .filter-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .chip { border: 1px solid var(--border); background: var(--card); color: var(--obsidian); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .chip.active { background: var(--emerald); color: var(--gold); border-color: var(--gold); }
+    .item-card { background: var(--card); border-radius: 16px; padding: 14px; border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start; }
+    .item-card.unchecked { opacity: 0.68; }
+    .item-check { width: 22px; height: 22px; accent-color: var(--emerald); margin-top: 2px; cursor: pointer; flex-shrink: 0; }
+    .item-body { flex: 1; min-width: 0; }
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-name { font-size: 16px; font-weight: 700; color: var(--obsidian); word-break: break-word; }
+    .item-subtotal { font-size: 15px; font-weight: 800; color: var(--emerald); white-space: nowrap; }
+    .item-meta { margin-top: 4px; font-size: 13px; color: var(--text-muted); }
+    .cat-pill { display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: rgba(6, 78, 59, 0.1); color: var(--emerald); }
+    .item-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .list-toolbar { display: flex; gap: 10px; margin-bottom: 12px; }
+    .list-toolbar .btn { flex: 1; }
+    .history-card { background: var(--card); border-radius: 16px; padding: 14px; border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 12px; }
+    .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .history-month { font-weight: 700; font-size: 15px; color: var(--obsidian); }
+    .history-total { font-weight: 800; color: var(--emerald); font-size: 15px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: var(--obsidian); border-top: 2px solid var(--gold); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 30; }
+    .nav-btn { background: transparent; border: none; color: #9FB3C8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .nav-btn.active { color: var(--gold); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(16, 24, 32, 0.65); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: var(--card); width: 100%; max-width: 420px; border-radius: 18px; padding: 20px; border: 1px solid var(--gold); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); }
+    .modal-title { margin: 0 0 10px; font-size: 18px; font-weight: 700; color: var(--obsidian); }
+    .modal-text { margin: 0 0 18px; font-size: 14px; color: var(--text-muted); line-height: 1.45; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .empty-state { text-align: center; padding: 28px 16px; color: var(--text-muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <h1 class="brand-title">CompraFácil Premium</h1>
+      <span id="monthLabel" class="month-badge">Lista do Mês</span>
+    </div>
+  </header>
+  <main class="container">
+    <section id="view-home" class="section-view active">
+      <div class="hero-card">
+        <div class="hero-label">Total Selecionado</div>
+        <div id="homeSelectedTotal" class="hero-total">R$ 0,00</div>
+        <div style="font-size:13px; color:#E2E8F0;">
+          Itens marcados: <strong id="homeSelectedCount">0</strong> de <strong id="homeTotalCount">0</strong>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-title">Orçamento Mensal</div>
+            <div id="homeBudget" class="stat-value">R$ 800,00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-title">Saldo Disponível</div>
+            <div id="homeBalance" class="stat-value">R$ 0,00</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span>Orçamento utilizado</span>
+            <span id="homePercent">0,00%</span>
+          </div>
+          <div class="progress-track">
+            <div id="homeProgressBar" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Resumo por Categoria (Selecionados)</h2>
+        <div id="homeCategoryBreakdown"></div>
+      </div>
+      <button class="btn btn-primary" onclick="switchTab('list')">Ir para a Lista de Compras</button>
+    </section>
+    <section id="view-list" class="section-view">
+      <div class="card">
+        <h2 id="formHeading" class="card-title">Novo Produto</h2>
+        <form id="productForm" class="form-grid" onsubmit="handleSaveProduct(event)">
+          <div>
+            <label for="prodName">Nome do produto</label>
+            <input id="prodName" type="text" placeholder="Ex.: Arroz 5 kg" required />
+          </div>
+          <div class="form-row-2">
+            <div>
+              <label for="prodQty">Quantidade</label>
+              <input id="prodQty" type="number" step="any" min="0.01" placeholder="1" required />
+            </div>
+            <div>
+              <label for="prodPrice">Preço unitário (R$)</label>
+              <input id="prodPrice" type="number" step="0.01" min="0" placeholder="0,00" required />
+            </div>
+          </div>
+          <div>
+            <label for="prodCategory">Categoria</label>
+            <select id="prodCategory">
+              <option value="Alimentos">Alimentos</option>
+              <option value="Limpeza">Limpeza</option>
+              <option value="Higiene">Higiene</option>
+              <option value="Bebidas">Bebidas</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            <button id="submitProductBtn" type="submit" class="btn btn-primary">Adicionar à Lista</button>
+            <button id="cancelEditBtn" type="button" class="btn btn-secondary" style="display:none;" onclick="cancelEdit()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+      <div class="filter-chips" id="categoryChips">
+        <button class="chip active" data-cat="Todas" onclick="selectCategory('Todas')">Todas</button>
+        <button class="chip" data-cat="Alimentos" onclick="selectCategory('Alimentos')">Alimentos</button>
+        <button class="chip" data-cat="Limpeza" onclick="selectCategory('Limpeza')">Limpeza</button>
+        <button class="chip" data-cat="Higiene" onclick="selectCategory('Higiene')">Higiene</button>
+        <button class="chip" data-cat="Bebidas" onclick="selectCategory('Bebidas')">Bebidas</button>
+      </div>
+      <div class="list-toolbar">
+        <button type="button" class="btn btn-gold btn-sm" onclick="archiveCurrentMonth()">Salvar no Histórico</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="openClearConfirm()">Limpar Lista</button>
+      </div>
+      <div id="productListContainer"></div>
+    </section>
+    <section id="view-history" class="section-view">
+      <div class="card">
+        <h2 class="card-title">
+          <span>Histórico Mensal</span>
+          <button type="button" class="btn btn-gold btn-sm" onclick="archiveCurrentMonth()">Arquivar Mês Atual</button>
+        </h2>
+        <p style="margin:0; font-size:13px; color:var(--text-muted);">
+          Salve fechamentos mensais para consultar gastos anteriores mesmo sem internet.
+        </p>
+      </div>
+      <div id="historyContainer"></div>
+    </section>
+    <section id="view-settings" class="section-view">
+      <div class="card">
+        <h2 class="card-title">Orçamento Mensal</h2>
+        <label for="budgetInput">Definir orçamento (R$)</label>
+        <input id="budgetInput" type="number" step="0.01" min="0" />
+        <div style="margin-top:12px;">
+          <button type="button" class="btn btn-primary" onclick="saveBudget()">Salvar Orçamento</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Dados e Nova Lista Mensal</h2>
+        <div style="display:grid; gap:10px;">
+          <button type="button" class="btn btn-gold" onclick="startNewMonthList()">Criar Nova Lista Mensal</button>
+          <button type="button" class="btn btn-secondary" onclick="restoreSampleData()">Restaurar Exemplo Inicial (R$ 487,50)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <nav class="bottom-nav" aria-label="Navegação principal">
+    <button id="nav-home" class="nav-btn active" onclick="switchTab('home')"><span>🏠</span><span>Início</span></button>
+    <button id="nav-list" class="nav-btn" onclick="switchTab('list')"><span>🛒</span><span>Lista</span></button>
+    <button id="nav-history" class="nav-btn" onclick="switchTab('history')"><span>📅</span><span>Histórico</span></button>
+    <button id="nav-settings" class="nav-btn" onclick="switchTab('settings')"><span>⚙️</span><span>Configurações</span></button>
+  </nav>
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="confirmTitle" class="modal-title">Confirmar ação</h3>
+      <p id="confirmMessage" class="modal-text">Deseja realmente limpar todos os produtos da lista atual?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeConfirmModal()">Cancelar</button>
+        <button id="confirmActionBtn" type="button" class="btn btn-danger btn-sm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const STORAGE_KEY = 'comprafacil_premium_v1';
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: 'Arroz 5 kg', qty: 2, price: 25.00, category: 'Alimentos', selected: true },
+      { id: 2, name: 'Feijão 1 kg', qty: 3, price: 8.50, category: 'Alimentos', selected: true },
+      { id: 3, name: 'Óleo', qty: 4, price: 7.00, category: 'Alimentos', selected: true },
+      { id: 4, name: 'Leite', qty: 12, price: 5.00, category: 'Alimentos', selected: true },
+      { id: 5, name: 'Carne', qty: 5, price: 64.80, category: 'Alimentos', selected: true }
+    ];
+    function getCurrentMonthLabel() {
+      const now = new Date();
+      const text = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(now);
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+    let state = { monthLabel: getCurrentMonthLabel(), budget: 800.00, products: DEFAULT_PRODUCTS.map(p => ({ ...p })), history: [] };
+    let activeTab = 'home', tabStack = ['home'], selectedCategory = 'Todas', editingId = null, pendingConfirmCallback = null;
+    function formatBRL(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            monthLabel: parsed.monthLabel || getCurrentMonthLabel(),
+            budget: typeof parsed.budget === 'number' ? parsed.budget : 800.00,
+            products: Array.isArray(parsed.products) ? parsed.products : DEFAULT_PRODUCTS.map(p => ({ ...p })),
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        }
+      } catch (e) { console.error(e); }
+      saveState();
+    }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); } }
+    function getSelectedTotal() { return state.products.reduce((s, i) => i.selected ? s + (Number(i.qty) * Number(i.price)) : s, 0); }
+    function switchTab(tab, pushHistory = true) {
+      if (!['home', 'list', 'history', 'settings'].includes(tab)) return;
+      activeTab = tab;
+      if (pushHistory && tabStack[tabStack.length - 1] !== tab) tabStack.push(tab);
+      document.querySelectorAll('.section-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('nav-' + tab).classList.add('active');
+      if (tab === 'settings') document.getElementById('budgetInput').value = state.budget.toFixed(2);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function handleAndroidBack() {
+      if (document.getElementById('confirmModal').classList.contains('open')) { closeConfirmModal(); return true; }
+      if (editingId !== null) { cancelEdit(); return true; }
+      if (tabStack.length > 1) { tabStack.pop(); switchTab(tabStack[tabStack.length - 1], false); return true; }
+      if (activeTab !== 'home') { switchTab('home', false); return true; }
+      return false;
+    }
+    function handleSaveProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('prodName').value.trim();
+      const qty = parseFloat(document.getElementById('prodQty').value);
+      const price = parseFloat(document.getElementById('prodPrice').value);
+      const category = document.getElementById('prodCategory').value;
+      if (!name || isNaN(qty) || qty <= 0 || isNaN(price) || price < 0) return;
+      if (editingId !== null) {
+        state.products = state.products.map(i => i.id === editingId ? { ...i, name, qty, price, category } : i);
+        editingId = null;
+        document.getElementById('formHeading').textContent = 'Novo Produto';
+        document.getElementById('submitProductBtn').textContent = 'Adicionar à Lista';
+        document.getElementById('cancelEditBtn').style.display = 'none';
+      } else {
+        state.products.push({ id: Date.now(), name, qty, price, category, selected: true });
+      }
+      document.getElementById('productForm').reset();
+      saveState(); renderAll();
+    }
+    function startEditProduct(id) {
+      const i = state.products.find(p => p.id === id);
+      if (!i) return;
+      editingId = id;
+      document.getElementById('prodName').value = i.name;
+      document.getElementById('prodQty').value = i.qty;
+      document.getElementById('prodPrice').value = i.price.toFixed(2);
+      document.getElementById('prodCategory').value = i.category;
+      document.getElementById('formHeading').textContent = 'Editar Produto';
+      document.getElementById('submitProductBtn').textContent = 'Salvar Alterações';
+      document.getElementById('cancelEditBtn').style.display = 'inline-block';
+      switchTab('list');
+    }
+    function cancelEdit() {
+      editingId = null;
+      document.getElementById('productForm').reset();
+      document.getElementById('formHeading').textContent = 'Novo Produto';
+      document.getElementById('submitProductBtn').textContent = 'Adicionar à Lista';
+      document.getElementById('cancelEditBtn').style.display = 'none';
+    }
+    function toggleProductSelected(id) { state.products = state.products.map(i => i.id === id ? { ...i, selected: !i.selected } : i); saveState(); renderAll(); }
+    function deleteProduct(id) { state.products = state.products.filter(i => i.id !== id); if (editingId === id) cancelEdit(); saveState(); renderAll(); }
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.toggle('active', c.dataset.cat === cat));
+      renderProductList();
+    }
+    function openConfirm(t, m, cb) {
+      document.getElementById('confirmTitle').textContent = t;
+      document.getElementById('confirmMessage').textContent = m;
+      pendingConfirmCallback = cb;
+      document.getElementById('confirmActionBtn').onclick = () => { if (pendingConfirmCallback) pendingConfirmCallback(); closeConfirmModal(); };
+      document.getElementById('confirmModal').classList.add('open');
+    }
+    function closeConfirmModal() { pendingConfirmCallback = null; document.getElementById('confirmModal').classList.remove('open'); }
+    function openClearConfirm() { openConfirm('Limpar lista de compras', 'Tem certeza de que deseja remover todos os produtos da lista atual?', () => { state.products = []; cancelEdit(); saveState(); renderAll(); }); }
+    function saveBudget() { const v = parseFloat(document.getElementById('budgetInput').value); if (isNaN(v) || v < 0) return; state.budget = v; saveState(); renderAll(); switchTab('home'); }
+    function startNewMonthList() { openConfirm('Nova lista mensal', 'Deseja iniciar uma nova lista limpa mantendo seu orçamento e histórico?', () => { state.monthLabel = getCurrentMonthLabel(); state.products = []; cancelEdit(); saveState(); renderAll(); switchTab('list'); }); }
+    function restoreSampleData() { openConfirm('Restaurar exemplo inicial', 'Isso substituirá a lista atual pelo exemplo ilustrativo do projeto (R$ 487,50).', () => { state.budget = 800.00; state.monthLabel = getCurrentMonthLabel(); state.products = DEFAULT_PRODUCTS.map(p => ({ ...p })); cancelEdit(); saveState(); renderAll(); switchTab('home'); }); }
+    function archiveCurrentMonth() {
+      const total = getSelectedTotal(), sel = state.products.filter(p => p.selected);
+      state.history.unshift({ id: Date.now(), month: state.monthLabel, savedAt: new Date().toLocaleDateString('pt-BR'), total, budget: state.budget, itemsCount: sel.length, items: sel.map(i => ({ name: i.name, qty: i.qty, price: i.price, category: i.category, subtotal: i.qty * i.price })) });
+      saveState(); renderHistory(); switchTab('history');
+    }
+    function renderHome() {
+      document.getElementById('monthLabel').textContent = state.monthLabel;
+      const total = getSelectedTotal(), balance = state.budget - total;
+      const pct = state.budget > 0 ? (total / state.budget) * 100 : (total > 0 ? 100 : 0);
+      document.getElementById('homeSelectedTotal').textContent = formatBRL(total);
+      document.getElementById('homeSelectedCount').textContent = state.products.filter(p => p.selected).length;
+      document.getElementById('homeTotalCount').textContent = state.products.length;
+      document.getElementById('homeBudget').textContent = formatBRL(state.budget);
+      document.getElementById('homeBalance').textContent = formatBRL(balance);
+      document.getElementById('homePercent').textContent = pct.toFixed(2).replace('.', ',') + '%';
+      const bar = document.getElementById('homeProgressBar');
+      bar.style.width = Math.min(Math.max(pct, 0), 100) + '%';
+      bar.classList.toggle('over-budget', total > state.budget);
+      document.getElementById('homeCategoryBreakdown').innerHTML = ['Alimentos', 'Limpeza', 'Higiene', 'Bebidas'].map(cat => {
+        const s = state.products.filter(p => p.selected && p.category === cat).reduce((a, p) => a + (p.qty * p.price), 0);
+        return `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #EDF2F7; font-size:14px;"><span>${cat}</span><strong>${formatBRL(s)}</strong></div>`;
+      }).join('');
+    }
+    function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function renderProductList() {
+      const c = document.getElementById('productListContainer');
+      const f = selectedCategory === 'Todas' ? state.products : state.products.filter(p => p.category === selectedCategory);
+      if (!f.length) { c.innerHTML = '<div class="card empty-state">Nenhum produto nesta categoria. Adicione um item acima.</div>'; return; }
+      c.innerHTML = f.map(i => `<div class="item-card ${i.selected ? '' : 'unchecked'}"><input type="checkbox" class="item-check" ${i.selected ? 'checked' : ''} onchange="toggleProductSelected(${i.id})" /><div class="item-body"><div class="item-top"><span class="item-name">${escapeHtml(i.name)}</span><span class="item-subtotal">${formatBRL(i.qty * i.price)}</span></div><div class="item-meta">Qtd: <strong>${i.qty}</strong> × Unit.: <strong>${formatBRL(i.price)}</strong></div><span class="cat-pill">${escapeHtml(i.category)}</span><div class="item-actions"><button type="button" class="btn btn-secondary btn-sm" onclick="startEditProduct(${i.id})">Editar</button><button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct(${i.id})">Excluir</button></div></div></div>`).join('');
+    }
+    function renderHistory() {
+      const c = document.getElementById('historyContainer');
+      if (!state.history.length) { c.innerHTML = '<div class="card empty-state">Nenhum mês arquivado até o momento.</div>'; return; }
+      c.innerHTML = state.history.map(e => `<div class="history-card"><div class="history-header"><span class="history-month">${escapeHtml(e.month)} (${escapeHtml(e.savedAt)})</span><span class="history-total">${formatBRL(e.total)}</span></div><div style="font-size:13px; color:var(--text-muted);">Itens selecionados: ${e.itemsCount} • Orçamento: ${formatBRL(e.budget)}</div></div>`).join('');
+    }
+    function renderAll() { renderHome(); renderProductList(); renderHistory(); }
+    loadState(); renderAll();
+  </script>
+</body>
+</html>
